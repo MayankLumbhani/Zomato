@@ -34,7 +34,7 @@ app.use("/api/restaurants", restaurantRoutes);
 
 app.use("/api/restaurants", foodRoutes);
 
-const PORT = process.env.PORT || 4000;
+const PORT = process.env.PORT || 5002;
 
 const startServer = async () => {
 
