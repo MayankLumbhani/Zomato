@@ -1,90 +1,43 @@
-import {
-  getChannel,
-  QUEUE
-} from "./connection.js"
+import { getChannel, QUEUE } from "./connection.js";
 
+const startConsumer = () => {
+  const channel = getChannel();
 
-const startConsumer =
-  () => {
+  if (!channel) {
+    throw new Error("RabbitMQ channel is not ready");
+  }
 
-    const channel =
-      getChannel();
+  channel.consume(
+    QUEUE,
 
-    if (!channel) {
-      throw new Error(
-        "RabbitMQ channel is not ready"
-      );
-    }
-
-
-    channel.consume(
-      QUEUE,
-
-      (message) => {
-
-        if (!message) {
-          return;
-        }
-
-
-        try {
-
-          const event =
-            JSON.parse(
-              message.content.toString()
-            );
-
-
-          console.log(
-            "\n========== RabbitMQ Event =========="
-          );
-
-          console.log(
-            "Event:",
-            event.type
-          );
-
-          console.log(
-            "Order ID:",
-            event.orderId
-          );
-
-          console.log(
-            "Restaurant ID:",
-            event.restaurantId
-          );
-
-          console.log(
-            "====================================\n"
-          );
-
-
-          channel.ack(
-            message
-          );
-
-        } catch (error) {
-
-          console.error(
-            "Event processing failed:",
-            error.message
-          );
-
-          channel.nack(
-            message,
-            false,
-            false
-          );
-        }
+    (message) => {
+      if (!message) {
+        return;
       }
-    );
 
+      try {
+        const event = JSON.parse(message.content.toString());
 
-    console.log(
-      "Restaurant Service listening for order events"
-    );
-  };
+        console.log("\n========== RabbitMQ Event ==========");
 
+        console.log("Event:", event.type);
 
+        console.log("Order ID:", event.orderId);
 
-export default  startConsumer;
+        console.log("Restaurant ID:", event.restaurantId);
+
+        console.log("====================================\n");
+
+        channel.ack(message);
+      } catch (error) {
+        console.error("Event processing failed:", error.message);
+
+        channel.nack(message, false, false);
+      }
+    },
+  );
+
+  console.log("Restaurant Service listening for order events");
+};
+
+export default startConsumer;
